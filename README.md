@@ -4,7 +4,7 @@
 欧文 5文字×20組（計100文字）を 2分間で送話・受話する練習ができます。
 電話の試験と同じく、出題は本文の英字のみです。
 
-Web版はこちらを参照：https://irieknct2012.github.io/ichikaitsu-trainer/　
+Web版はこちらを参照：https://irieknct2012.github.io/ichikaitsu-trainer/
 
 ## 出題の作り方
 

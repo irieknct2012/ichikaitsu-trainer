@@ -39,10 +39,12 @@ Web版はこちらを参照：https://irieknct2012.github.io/ichikaitsu-trainer/
 - 「発音・音声」タブで、文字ごとの読ませる綴りを変更できます（ブラウザに保存）。
 - Python 版で作った音声や、自分で録音した `A.mp3`, `B.wav` … `Z.mp3` のファイルを読み込んで出題することもできます。
 
-### GitHub Pages で公開する
+### 各自のGitHub Pages で公開する
 
 リポジトリの **Settings → Pages** で、Source を「Deploy from a branch」、Branch を `main` / `/docs` にすると、
 `https://<ユーザー名>.github.io/<リポジトリ名>/` で公開されます。
+
+Web版はこちらを参照：https://irieknct2012.github.io/ichikaitsu-trainer/
 
 ## Python 版
 

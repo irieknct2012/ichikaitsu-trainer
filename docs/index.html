@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>欧文通話 練習卓</title>
+<!--
+  欧文通話 練習卓 — 第一級海上無線通信士 電気通信術 練習用
+
+  MIT License
+
+  Copyright (c) 2026 Hiroki Irie
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+  Fonts: IBM Plex Sans JP / IBM Plex Mono (SIL Open Font License 1.1, via Google Fonts)
+-->
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* Layout: 無線局の運用卓。上に規格（100字/120秒）、タブで受話・送話・発音を切替え、5字1組の格子が主役 */
+:root{
+  --bg:#edf1f2; --surface:#ffffff; --sunk:#e3e9eb; --ink:#13263a; --muted:#56687a;
+  --line:#cdd7dc; --accent:#cf4719; --accent-ink:#ffffff; --hl:#fbe1d5;
+  --ok:#1d7a4c; --ng:#c03222; --ng-bg:#fbe4e0;
+  --f-body:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1721; --surface:#12212d; --sunk:#0f1c27; --ink:#e1e8eb; --muted:#90a2b0;
+  --line:#253747; --accent:#ff7a48; --accent-ink:#1a0d06; --hl:#3b2418;
+  --ok:#52c48d; --ng:#ff6d5e; --ng-bg:#3a1b17; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0c1721; --surface:#12212d; --sunk:#0f1c27; --ink:#e1e8eb; --muted:#90a2b0;
+  --line:#253747; --accent:#ff7a48; --accent-ink:#1a0d06; --hl:#3b2418;
+  --ok:#52c48d; --ng:#ff6d5e; --ng-bg:#3a1b17; color-scheme:dark;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--muted)}
+h1{margin:2px 0 0;font-size:26px;font-weight:700;letter-spacing:.02em;text-wrap:balance}
+.spec{font-family:var(--f-mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.spec b{color:var(--accent);font-weight:600}
+.tabs{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:var(--r);width:fit-content;max-width:100%;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;color:var(--muted);font:500 14px var(--f-body);padding:7px 16px;border-radius:4px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.panel{display:flex;flex-direction:column;gap:16px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.box h2{margin:0 0 10px;font-size:14px;font-weight:700;letter-spacing:.04em}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 18px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label,.lbl{font-size:12px;color:var(--muted);letter-spacing:.03em}
+.field .val{font-family:var(--f-mono);font-size:12px;color:var(--ink)}
+input[type=number],select,textarea,input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 8px;width:100%;min-width:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent)}
+.check{display:flex;align-items:center;gap:6px;font-size:14px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.btn{font:600 15px var(--f-body);border-radius:var(--r);padding:10px 20px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.small{font-size:13px;padding:5px 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* 運用表示 */
+.console{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center}
+.big{font-family:var(--f-mono);font-size:44px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;min-width:4.2ch}
+.state{font-size:14px}
+.state small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:12px;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;height:8px;background:var(--sunk);border-radius:4px;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--accent)}
+.ticks{grid-column:1/-1;display:grid;grid-template-columns:repeat(20,1fr);gap:2px}
+.ticks span{height:5px;background:var(--line);border-radius:1px}
+.ticks span.on{background:var(--ink)}
+/* 5字1組の格子 */
+.groups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 8px}
+.g{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:4px}
+.g .no{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.g .t{font-family:var(--f-mono);font-size:clamp(17px,4.6vw,28px);font-weight:500;letter-spacing:.12em}
+.g .ph{font-family:var(--f-mono);font-size:10px;color:var(--muted);text-align:center;line-height:1.35;word-break:break-word}
+.g.cur{background:var(--hl)}
+.g.cur .t{color:var(--accent)}
+/* 採点 */
+textarea{font-family:var(--f-mono);font-size:18px;letter-spacing:.1em;min-height:132px;resize:vertical;text-transform:uppercase}
+.count{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.score{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px}
+.score .n{font-family:var(--f-mono);font-size:34px;font-weight:600;font-variant-numeric:tabular-nums}
+.res{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.r{border:1px solid var(--line);border-radius:4px;padding:5px 4px;text-align:center;font-family:var(--f-mono);font-size:clamp(12px,3.4vw,16px);letter-spacing:.06em;min-width:0}
+.r .no{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;letter-spacing:0}
+.r .a{color:var(--muted)}
+.r.bad{border-color:var(--ng);background:var(--ng-bg)}
+.r.good .no b{color:var(--ok)}
+.r.bad .no b{color:var(--ng)}
+.r u{color:var(--ng);text-decoration-thickness:2px;font-weight:600}
+/* 発音表 */
+.ptable{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:460px}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;font-size:13.5px}
+th{font-size:12px;color:var(--muted);font-weight:500}
+td.c{font-family:var(--f-mono);font-size:18px;font-weight:600;width:2.2em}
+td.n{font-family:var(--f-mono);color:var(--muted);width:9em}
+td input{font-family:var(--f-mono)}
+td.p{width:3.2em}
+.tag{font-family:var(--f-mono);font-size:11px;color:var(--accent)}
+.status-ok{color:var(--ok)}
+.warn{color:var(--ng)}
+footer{border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+footer p{margin:0;max-width:72ch}
+footer details summary{cursor:pointer;width:fit-content}
+footer pre{white-space:pre-wrap;font-family:var(--f-mono);font-size:11px;line-height:1.5;background:var(--sunk);border-radius:4px;padding:10px 12px;margin:8px 0 0;overflow-x:auto}
+@media (max-width:560px){h1{font-size:22px}.big{font-size:36px}.groups{gap:12px 4px}.res{gap:5px}.g .t{font-size:clamp(14px,3.9vw,22px);letter-spacing:.02em}.g .ph{font-size:9px}.console{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">第一級海上無線通信士 ・ 電気通信術</div>
+      <h1>欧文通話 練習卓</h1>
+    </div>
+    <div class="spec">100字 / <b id="specTime">120</b>秒 ・ 5字1組 × 20組 ・ 1組 <b id="specSlot">6.0</b>秒</div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-rx" aria-selected="true" data-p="rx">受話（聞き取り）</button>
+    <button role="tab" id="tab-tx" aria-selected="false" data-p="tx">送話（読み上げ）</button>
+    <button role="tab" id="tab-ph" aria-selected="false" data-p="ph">発音・音声</button>
+  </div>
+
+  <!-- 受話 -->
+  <section class="panel" id="p-rx">
+    <div class="box">
+      <h2>出題設定</h2>
+      <div class="settings">
+        <div class="field"><label for="rxTime">読み終える時間（秒）</label><input type="number" id="rxTime" min="40" max="300" step="5" value="120"></div>
+        <div class="field"><label for="rxRate">声の速さ <span class="val" id="rxRateV">1.00</span></label><input type="range" id="rxRate" min="0.6" max="1.8" step="0.05" value="1"></div>
+        <div class="field"><label for="rxGap">組と組の間 <span class="val" id="rxGapV">1.2 秒</span></label><input type="range" id="rxGap" min="0.5" max="2.5" step="0.1" value="1.2"></div>
+        <div class="field"><span class="lbl">時間内に収める</span><label class="check"><input type="checkbox" id="rxAuto">声の速さを自動で調整</label></div>
+        <div class="field"><label for="rxInput">解答の入力</label><select id="rxInput"><option value="paper">紙に書き取り、後で入力</option><option value="type">聞きながらタイプ</option></select></div>
+        <div class="field"><label for="rxShow">正解の表示</label><select id="rxShow"><option value="end">最後に表示</option><option value="group">5文字ごとに表示</option><option value="start">最初から表示</option></select></div>
+        <div class="field"><span class="lbl">出題文字</span><label class="check"><input type="checkbox" id="rxExam">試験に近い出題（全文字を均等に使い、重複を避ける）</label></div>
+      </div>
+      <p class="hint" id="rxVoiceInfo">音声：—</p>
+    </div>
+
+    <div class="box">
+      <div class="console">
+        <div class="big" id="rxBig">2:00</div>
+        <div class="state"><span id="rxState">準備完了。紙と鉛筆を用意して「開始」を押してください。</span><small id="rxSub">読み上げ中は問題を表示しません</small></div>
+        <div class="bar"><i id="rxBar"></i></div>
+        <div class="ticks" id="rxTicks"></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" id="rxStart">開始</button>
+        <button class="btn" id="rxStop" disabled>中止</button>
+      </div>
+    </div>
+
+    <div class="box" id="rxShowBox" hidden><h2>正解</h2><div class="groups" id="rxGroups"></div></div>
+
+    <div class="box" id="rxAnswerBox" hidden>
+      <h2>解答の入力</h2>
+      <textarea id="rxAnswer" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="書き取った100文字を入力（空白・改行は無視されます）"></textarea>
+      <div class="row" style="margin-top:8px;justify-content:space-between">
+        <span class="count" id="rxCount">0 / 100 文字</span>
+        <button class="btn primary" id="rxGrade">採点</button>
+      </div>
+    </div>
+
+    <div class="box" id="rxResultBox" hidden>
+      <div class="score">
+        <span class="n" id="rxScore">—</span>
+        <span id="rxScoreText"></span>
+      </div>
+      <p class="hint" style="margin:4px 0 12px">上段が正解、下段が解答。下線の文字が誤りです。5文字単位で照合するので、1字抜けるとそれ以降の組もずれて誤りになります。</p>
+      <div class="res" id="rxRes"></div>
+    </div>
+  </section>
+
+  <!-- 送話 -->
+  <section class="panel" id="p-tx" hidden>
+    <div class="box">
+      <div class="settings">
+        <div class="field"><label for="txTime">制限時間（秒）</label><input type="number" id="txTime" min="40" max="300" step="5" value="120"></div>
+        <div class="field"><span class="lbl">出題文字</span><label class="check"><input type="checkbox" id="txExam">試験に近い出題（全文字を均等に使い、重複を避ける）</label></div>
+        <div class="field"><span class="lbl">表示</span><label class="check"><input type="checkbox" id="txPh">通話表の語を併記</label></div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="console">
+        <div class="big" id="txBig">2:00</div>
+        <div class="state"><span id="txState">問題を見て「開始」を押し、声に出して読み上げてください。</span><small id="txSub">色の付いた組が、いま読んでいるべき位置の目安です</small></div>
+        <div class="bar"><i id="txBar"></i></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" id="txStart">開始</button>
+        <button class="btn" id="txStop" disabled>読み終えた</button>
+        <button class="btn" id="txNew">新しい問題</button>
+      </div>
+    </div>
+    <div class="box"><div class="groups" id="txGroups"></div></div>
+  </section>
+
+  <!-- 発音・音声 -->
+  <section class="panel" id="p-ph" hidden>
+    <div class="box">
+      <h2>読み上げる声</h2>
+      <div class="settings">
+        <div class="field" style="grid-column:span 2"><label for="voiceSel">ブラウザの音声</label><select id="voiceSel"></select></div>
+        <div class="field"><label for="styleSel">英字の読ませ方</label>
+          <select id="styleSel"><option value="itu">ITU式の綴り（Al-fah など）</option><option value="plain">普通の英単語</option></select></div>
+      </div>
+      <p class="hint">声の質はブラウザとOSで決まります。Microsoft Edge で開くと名前に「Natural」が付く自然な声が選べます。Mac の Safari / Chrome では Samantha や Daniel が聞き取りやすい声です。</p>
+    </div>
+
+    <div class="box">
+      <h2>音声ファイルを使う（任意）</h2>
+      <p class="hint" style="margin:0 0 10px">Python 版が作った <code>phonetic_voice</code> の中のフォルダや、自分で録音した A.mp3, B.wav … Z.mp3 を読み込むと、ブラウザの声の代わりにその音声で出題します。前後の無音は自動で削ります。</p>
+      <div class="row">
+        <label class="btn small" for="fileFolder">フォルダを選ぶ</label>
+        <input type="file" id="fileFolder" webkitdirectory multiple hidden>
+        <label class="btn small" for="fileMulti">ファイルを選ぶ</label>
+        <input type="file" id="fileMulti" accept="audio/*,.mp3,.wav,.ogg,.m4a" multiple hidden>
+        <button class="btn small" id="fileClear" disabled>読み込みを解除</button>
+        <span class="hint" id="fileInfo" style="margin:0">未読み込み（ブラウザの音声を使用）</span>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h2 style="margin:0">文字ごとの読ませ方</h2>
+        <div class="row"><button class="btn small" id="playAll">全部聞く</button><button class="btn small" id="resetOv">既定に戻す</button></div>
+      </div>
+      <p class="hint" style="margin:0 0 8px">発音がおかしい文字は、右の欄を書き換えて ▶ で確かめてください（例：Q を Kebeck. や Kay beck. に）。変更はこのブラウザに保存されます。</p>
+      <div class="ptable"><table><thead><tr><th>字</th><th>通話表</th><th>読ませる綴り</th><th></th></tr></thead><tbody id="ptBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 Hiroki Irie ・ MIT License</p>
+    <p>非公式の練習用ツールです。総務省・日本無線協会とは関係ありません。本番の出題形式・読み上げ方・採点基準とは異なる場合があります。</p>
+    <details>
+      <summary>ライセンス全文（MIT License）</summary>
+<pre>MIT License
+
+Copyright (c) 2026 Hiroki Irie
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+フォント：IBM Plex Sans JP / IBM Plex Mono（SIL Open Font License 1.1、Google Fonts 経由）</pre>
+    </details>
+  </footer>
+</div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const LET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""), DIG = "0123456789".split("");
+const NAME = {A:"ALFA",B:"BRAVO",C:"CHARLIE",D:"DELTA",E:"ECHO",F:"FOXTROT",G:"GOLF",H:"HOTEL",I:"INDIA",J:"JULIETT",K:"KILO",L:"LIMA",M:"MIKE",N:"NOVEMBER",O:"OSCAR",P:"PAPA",Q:"QUEBEC",R:"ROMEO",S:"SIERRA",T:"TANGO",U:"UNIFORM",V:"VICTOR",W:"WHISKEY",X:"X-RAY",Y:"YANKEE",Z:"ZULU"};
+const DIGNAME = {
+  nato:{0:"ZERO",1:"ONE",2:"TWO",3:"THREE",4:"FOUR",5:"FIVE",6:"SIX",7:"SEVEN",8:"EIGHT",9:"NINE"},
+  itu:{0:"NADAZERO",1:"UNAONE",2:"BISSOTWO",3:"TERRATHREE",4:"KARTEFOUR",5:"PANTAFIVE",6:"SOXISIX",7:"SETTESEVEN",8:"OKTOEIGHT",9:"NOVENINE"}};
+const SPEAK = {
+  itu:{A:"Al-fah.",B:"Brah-voh.",C:"Char-lee.",D:"Dell-tah.",E:"Eck-oh.",F:"Foks-trot.",G:"golf.",H:"hoh-Tell.",I:"In-dee-ah.",J:"Juliet.",K:"Key-loh.",L:"Lee-mah.",M:"mike.",N:"November.",O:"Oscar.",P:"pah-Pah.",Q:"Kebeck.",R:"Row-me-oh.",S:"see-Air-rah.",T:"Tang-go.",U:"You-nee-form.",V:"Vik-tah.",W:"Wiss-key.",X:"Ecks-ray.",Y:"Yang-key.",Z:"Zoo-loo."},
+  plain:{A:"Alfa.",B:"Bravo.",C:"Charlie.",D:"Delta.",E:"Echo.",F:"Foxtrot.",G:"Golf.",H:"Hotel.",I:"India.",J:"Juliet.",K:"Kilo.",L:"Lima.",M:"Mike.",N:"November.",O:"Oscar.",P:"Papa.",Q:"Kebeck.",R:"Romeo.",S:"Sierra.",T:"Tango.",U:"Uniform.",V:"Victor.",W:"Whiskey.",X:"X-ray.",Y:"Yankee.",Z:"Zulu."}};
+const DIGSPEAK = {
+  nato:{0:"Zee-ro.",1:"Wun.",2:"Too.",3:"Tree.",4:"Fow-er.",5:"Fife.",6:"Six.",7:"Seven.",8:"Eight.",9:"Niner."},
+  itu:{0:"nah-dah-zay-roh.",1:"oo-nah-wun.",2:"bees-soh-too.",3:"tay-rah-tree.",4:"kar-tay-fower.",5:"pan-tah-five.",6:"sok-see-six.",7:"say-tay-seven.",8:"ok-toh-ait.",9:"no-vay-niner."}};
+
+// ---------- 設定（このブラウザに保存） ----------
+const KEY = "ichikaitsu-trainer-v1";
+const S = Object.assign({rxTime:120, rxRate:1, rxGap:1.2, rxAuto:true, exam:true, rxInput:"paper", rxShow:"end", rxDigits:false, txTime:120, txDigits:false, txPh:false,
+  style:"itu", num:"nato", voiceURI:"", ov:{}}, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } })());
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+
+const isDig = c => c >= "0" && c <= "9";
+const nameOf = c => isDig(c) ? DIGNAME[S.num][c] : NAME[c];
+const defSpeak = c => isDig(c) ? DIGSPEAK[S.num][c] : SPEAK[S.style][c];
+const speakOf = c => (S.ov[(isDig(c) ? S.num + ":" : S.style + ":") + c]) || defSpeak(c);
+const ovKey = c => (isDig(c) ? S.num + ":" : S.style + ":") + c;
+
+const now = () => performance.now() / 1000;
+const sleep = s => new Promise(r => setTimeout(r, Math.max(0, s * 1000)));
+const fmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function makeGroups(digits, exam = S.exam){
+  const pool = LET.slice(); // 電話の試験は本文の英字のみ
+  if (!exam) return Array.from({length:20}, () => Array.from({length:5}, () => pool[Math.floor(Math.random() * pool.length)]).join(""));
+  // 試験に近い出題：実施基準の「できる限り多くの異なる文字を含む」に合わせ、
+  // 全文字を均等に使い（英字のみなら各3〜4回）、組の中の重複と隣り合う同じ文字を避ける
+  for (let attempt = 0; attempt < 500; attempt++){
+    const cnt = {}; pool.forEach(c => cnt[c] = Math.floor(100 / pool.length));
+    shuffle(pool.slice()).slice(0, 100 % pool.length).forEach(c => cnt[c]++);
+    const groups = []; let prev = "", ok = true;
+    for (let g = 0; g < 20 && ok; g++){
+      let s = "";
+      for (let k = 0; k < 5; k++){
+        const cand = pool.filter(c => cnt[c] > 0 && !s.includes(c) && c !== prev);
+        if (!cand.length){ ok = false; break; }
+        let tot = 0; cand.forEach(c => tot += cnt[c] * cnt[c]);
+        let r = Math.random() * tot, pick = cand[cand.length - 1];
+        for (const c of cand){ r -= cnt[c] * cnt[c]; if (r <= 0){ pick = c; break; } }
+        s += pick; cnt[pick]--; prev = pick;
+      }
+      groups.push(s);
+    }
+    if (!ok) continue;
+    // 本番でもまれに同じ文字の連続がある（10通に1〜2通、1〜2か所）ので、15%の問題で1か所だけ作る
+    if (Math.random() < 0.15){
+      const g = Math.floor(Math.random() * 20), k = 1 + Math.floor(Math.random() * 4), s = groups[g];
+      if (groups.join("").split(s[k]).length - 1 >= 2) groups[g] = s.slice(0, k) + s[k - 1] + s.slice(k + 1);
+    }
+    return groups;
+  }
+  return makeGroups(digits, false);
+}
+
+// ---------- 音声：ブラウザTTS ----------
+const synth = window.speechSynthesis;
+let voices = [];
+const keep = [];
+function rankVoice(v){
+  const n = v.name;
+  if (/Natural/i.test(n) && /^en-(US|GB)/i.test(v.lang)) return 0;
+  if (/Google (US|UK) English/i.test(n)) return 1;
+  if (/^(Samantha|Daniel|Alex|Karen|Moira|Serena|Allison|Ava|Tom)/i.test(n)) return 2;
+  if (/^en-(US|GB)/i.test(v.lang)) return 3;
+  return 4;
+}
+function loadVoices(){
+  if (!synth) return;
+  voices = synth.getVoices().filter(v => /^en[-_]/i.test(v.lang)).sort((a,b) => rankVoice(a) - rankVoice(b) || a.name.localeCompare(b.name));
+  const sel = $("#voiceSel"); sel.innerHTML = "";
+  voices.forEach(v => { const o = document.createElement("option"); o.value = v.voiceURI; o.textContent = `${v.name}（${v.lang}）${rankVoice(v) <= 1 ? " ★" : ""}`; sel.appendChild(o); });
+  if (!voices.length){ const o = document.createElement("option"); o.textContent = "英語の音声が見つかりません"; sel.appendChild(o); }
+  if (S.voiceURI && voices.some(v => v.voiceURI === S.voiceURI)) sel.value = S.voiceURI;
+  else if (voices[0]) { sel.value = voices[0].voiceURI; }
+  showVoiceInfo();
+}
+const curVoice = () => voices.find(v => v.voiceURI === $("#voiceSel").value) || voices[0] || null;
+function ttsSay(text, rate){
+  return new Promise(res => {
+    if (!synth){ res(); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    const v = curVoice(); if (v){ u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
+    u.rate = rate; keep.push(u); if (keep.length > 20) keep.shift();
+    let done = false; const fin = () => { if (!done){ done = true; clearTimeout(to); res(); } };
+    const t = now(); u.onstart = () => { lat = lat * 0.6 + Math.min(1, now() - t) * 0.4; };
+    u.onend = fin; u.onerror = fin;
+    const to = setTimeout(fin, 5000);
+    synth.speak(u);
+  });
+}
+
+// ---------- 音声：読み込んだファイル ----------
+let actx = null; const clips = {}; let curSrc = null;
+const audio = () => { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); return actx; };
+function trimBuf(buf){
+  const d = buf.getChannelData(0); let peak = 0;
+  for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+  const th = (peak || 1) * 0.02; let a = 0, b = d.length - 1;
+  while (a < b && Math.abs(d[a]) < th) a++;
+  while (b > a && Math.abs(d[b]) < th) b--;
+  const pad = Math.floor(buf.sampleRate * 0.02); a = Math.max(0, a - pad); b = Math.min(d.length, b + pad);
+  const out = actx.createBuffer(buf.numberOfChannels, Math.max(1, b - a), buf.sampleRate);
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) out.copyToChannel(buf.getChannelData(ch).subarray(a, b), ch);
+  return out;
+}
+async function loadFiles(list){
+  audio(); let n = 0, skip = 0;
+  for (const f of list){
+    const m = f.name.match(/^([A-Za-z0-9])\.(mp3|wav|ogg|m4a|aac|flac)$/i);
+    if (!m) continue;
+    try { clips[m[1].toUpperCase()] = trimBuf(await actx.decodeAudioData(await f.arrayBuffer())); n++; }
+    catch(e){ skip++; }
+  }
+  const have = Object.keys(clips);
+  const miss = LET.filter(c => !clips[c]);
+  $("#fileInfo").innerHTML = have.length
+    ? `<span class="status-ok">${have.length} 文字分を読み込みました</span>` + (miss.length ? `（英字の不足 ${miss.join("")} はブラウザの声で読みます）` : "") + (skip ? `・${skip} 件は読めませんでした` : "")
+    : `<span class="warn">A.mp3 のような「1文字.拡張子」の音声が見つかりませんでした</span>`;
+  $("#fileClear").disabled = !have.length;
+  showVoiceInfo();
+}
+function clipSay(c, rate){
+  return new Promise(res => {
+    const src = actx.createBufferSource(); src.buffer = clips[c]; src.playbackRate.value = rate;
+    src.connect(actx.destination); src.onended = () => { curSrc = null; res(); };
+    curSrc = src; src.start();
+  });
+}
+const sayChar = (c, rate) => clips[c] ? clipSay(c, rate) : ttsSay(speakOf(c), rate);
+function stopAudio(){ try { synth && synth.cancel(); } catch(e){} try { curSrc && curSrc.stop(); } catch(e){} }
+function beep(freq, dur){
+  try { const a = audio(); const o = a.createOscillator(), g = a.createGain();
+    o.frequency.value = freq; g.gain.setValueAtTime(0.12, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
+    o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + dur); } catch(e){}
+}
+function showVoiceInfo(){
+  const nClip = Object.keys(clips).length;
+  const v = curVoice();
+  $("#rxVoiceInfo").textContent = nClip ? `音声：読み込んだ音声ファイル（${nClip} 文字）` :
+    v ? `音声：${v.name}（${v.lang}） ・ 変更は「発音・音声」タブで` : (synth ? "音声：読み込み中…" : "このブラウザは音声読み上げに対応していません");
+}
+
+// ---------- 受話 ----------
+let rx = null, rxGroups = null, wake = null;
+const est = {}; // 各文字の発声時間（速さ1.0に換算、実測で更新）
+let lat = 0.15;  // speak() から声が出るまでの遅れ（ブラウザ音声、実測）
+const estOf = (c, r) => (est[c] ?? (clips[c] ? clips[c].duration : 0.62)) / r;
+const latOf = c => clips[c] ? 0 : lat;
+const ticks = $("#rxTicks"); for (let i = 0; i < 20; i++) ticks.appendChild(document.createElement("span"));
+function setTicks(n){ [...ticks.children].forEach((t, i) => t.classList.toggle("on", i < n)); }
+
+async function readGroups(groups, t0, T, G, baseRate, auto){
+  // 組の間 G を先に確保し、1組の持ち時間の残りを文字間に配る。足りなければ声を速める（auto）。
+  // ブラウザ音声は発声までに遅れ(lat)があり、それ自体が無音になるので待ち時間から差し引く。
+  const slot = T / groups.length, LMIN = 0.15;
+  let rate = baseRate;
+  for (let i = 0; i < groups.length; i++){
+    const g = groups[i], slotEnd = t0 + slot * (i + 1);
+    const nextFirst = i + 1 < groups.length ? groups[i + 1][0] : null;
+    rx.idx = i; rx.rate = rate;
+    let spoken = 0;
+    for (let j = 0; j < 5; j++){
+      if (rx.abort) return;
+      const c = g[j], s = now();
+      await sayChar(c, rate);
+      const d = now() - s; spoken += d;
+      est[c] = est[c] == null ? d * rate : est[c] * 0.5 + d * rate * 0.5;
+      if (rx.abort) return;
+      if (j < 4){
+        let rem = 0; for (let k = j + 1; k < 5; k++) rem += estOf(g[k], rate);
+        const L = Math.min(2, Math.max(LMIN, (slotEnd - now() - rem - G) / (4 - j)));
+        await sleep(L - latOf(g[j + 1]));
+      } else {
+        rx.done = i + 1;
+        await sleep(Math.max(G, slotEnd - now()) - (nextFirst ? latOf(nextFirst) : 0));
+      }
+    }
+    if (auto){
+      const target = slot - G + lat - 4 * Math.max(0, LMIN - lat);
+      if (spoken > target) rate = Math.min(2, rate * Math.min(1.15, spoken / target));
+      else if (rate > baseRate && spoken < target * 0.85) rate = Math.max(baseRate, rate * 0.95);
+    }
+  }
+}
+// 正解の表示：最後に表示（end）／読み終えた組から表示（group）／最初から表示（start）
+let rxShown = "";
+function showRx(groups, cur){
+  const rev = S.rxShow === "group" && rx ? rx.done : 20;
+  const key = rev + ":" + cur; if (key === rxShown) return; rxShown = key;
+  $("#rxGroups").innerHTML = groups.map((g, i) => `<div class="g${i === cur ? " cur" : ""}"><span class="no">${i + 1}</span><span class="t">${i < rev ? g : "·····"}</span></div>`).join("");
+}
+async function rxStart(){
+  if (rx) return;
+  audio();
+  const T = S.rxTime, G = +S.rxGap, rate = +S.rxRate;
+  const groups = makeGroups(S.rxDigits);
+  rx = {abort:false, idx:0, done:0, rate:rate};
+  $("#rxStart").disabled = true; $("#rxStop").disabled = false;
+  $("#rxAnswerBox").hidden = S.rxInput !== "type"; $("#rxResultBox").hidden = true; $("#rxAnswer").value = ""; updCount();
+  rxShown = ""; $("#rxShowBox").hidden = S.rxShow === "end"; showRx(groups, -1);
+  if (S.rxInput === "type") $("#rxAnswer").focus();
+  document.querySelectorAll("#p-rx input, #p-rx select").forEach(e => e.disabled = true);
+  try { wake = await navigator.wakeLock?.request("screen"); } catch(e){ wake = null; }
+  if (synth && !Object.keys(clips).length){ const u = new SpeechSynthesisUtterance(" "); u.volume = 0; const v = curVoice(); if (v) u.voice = v; synth.speak(u); }
+  setTicks(0); $("#rxBar").style.width = "0";
+  for (const c of [3, 2, 1]){
+    if (rx.abort) break;
+    $("#rxBig").textContent = c; $("#rxState").textContent = "まもなく始まります"; $("#rxSub").textContent = "";
+    beep(660, 0.08); await sleep(1);
+  }
+  let t0 = now(), elapsed = 0;
+  if (!rx.abort){
+    beep(990, 0.18); await sleep(0.4); t0 = now();
+    const tick = () => {
+      if (!rx || rx.finished) return;
+      const e = now() - t0;
+      $("#rxBig").textContent = fmt(T - e);
+      $("#rxBar").style.width = Math.min(100, e / T * 100) + "%";
+      $("#rxState").textContent = `読み上げ中　第 ${rx.idx + 1} / 20 組`;
+      $("#rxSub").textContent = `経過 ${e.toFixed(1)} 秒 ・ 声の速さ ${rx.rate.toFixed(2)}`;
+      setTicks(rx.done); showRx(groups, rx.idx);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    await readGroups(groups, t0, T, G, rate, S.rxAuto);
+    elapsed = now() - t0;
+  }
+  rx.finished = true;
+  const aborted = rx.abort; rx = null;
+  try { wake && wake.release(); } catch(e){}
+  $("#rxStart").disabled = false; $("#rxStop").disabled = true;
+  document.querySelectorAll("#p-rx input, #p-rx select").forEach(e => e.disabled = false);
+  if (aborted){
+    $("#rxBig").textContent = fmt(T); $("#rxState").textContent = "中止しました"; $("#rxSub").textContent = "「開始」で新しい問題を出します";
+    return;
+  }
+  beep(520, 0.3);
+  rxGroups = groups; setTicks(20); $("#rxBar").style.width = "100%"; showRx(groups, -1);
+  $("#rxBig").textContent = "0:00";
+  $("#rxState").textContent = S.rxInput === "type" ? "読み上げ終了。入力を確かめて「採点」を押してください。" : "読み上げ終了。書き取った文字を入力して採点してください。";
+  const diff = elapsed - T;
+  $("#rxSub").textContent = `実際の時間 ${elapsed.toFixed(1)} 秒` + (diff > 3 ? `（${diff.toFixed(1)} 秒超過：声の速さを上げてください）` : "");
+  $("#rxAnswerBox").hidden = false; $("#rxAnswer").focus();
+}
+function rxStop(){ if (rx){ rx.abort = true; stopAudio(); } }
+const norm = s => s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+function updCount(){ $("#rxCount").textContent = `${norm($("#rxAnswer").value).length} / 100 文字`; }
+function rxGrade(){
+  if (!rxGroups) return;
+  const ans = norm($("#rxAnswer").value); let err = 0;
+  const box = $("#rxRes"); box.innerHTML = "";
+  rxGroups.forEach((g, i) => {
+    const a = ans.slice(i * 5, i * 5 + 5).padEnd(5, "_");
+    let e = 0, ah = "";
+    for (let k = 0; k < 5; k++){ if (g[k] === a[k]) ah += a[k]; else { e++; ah += `<u>${a[k]}</u>`; } }
+    err += e;
+    const d = document.createElement("div"); d.className = "r " + (e ? "bad" : "good");
+    d.innerHTML = `<div class="no"><span>${i + 1}</span><b>${e ? "×" + e : "○"}</b></div><div>${g}</div><div class="a">${ah}</div>`;
+    box.appendChild(d);
+  });
+  const extra = Math.max(0, ans.length - 100);
+  $("#rxScore").textContent = `${100 - err}%`;
+  $("#rxScoreText").textContent = `誤字 ${err} / 100 文字` + (extra ? `（解答が ${extra} 文字多い）` : "");
+  $("#rxResultBox").hidden = false;
+  $("#rxResultBox").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
+}
+
+// ---------- 送話 ----------
+let txGroups = makeGroups(S.txDigits), tx = null;
+function renderTx(cur = -1){
+  const box = $("#txGroups"); box.innerHTML = "";
+  txGroups.forEach((g, i) => {
+    const d = document.createElement("div"); d.className = "g" + (i === cur ? " cur" : "");
+    d.innerHTML = `<span class="no">${i + 1}</span><span class="t">${g}</span>` + (S.txPh ? `<span class="ph">${[...g].map(nameOf).join(" ")}</span>` : "");
+    box.appendChild(d);
+  });
+}
+function txStart(){
+  if (tx) return; audio(); beep(990, 0.15);
+  const T = S.txTime; tx = {t0: now(), T, cur:-1};
+  $("#txStart").disabled = true; $("#txStop").disabled = false; $("#txNew").disabled = true;
+  (async () => { try { tx.wake = await navigator.wakeLock?.request("screen"); } catch(e){} })();
+  const tick = () => {
+    if (!tx) return;
+    const e = now() - tx.t0, rem = T - e;
+    const idx = Math.min(19, Math.floor(e / (T / 20)));
+    if (idx !== tx.cur){ tx.cur = idx; renderTx(idx); }
+    $("#txBig").textContent = fmt(rem);
+    $("#txBar").style.width = Math.min(100, e / T * 100) + "%";
+    $("#txState").textContent = `目安：第 ${idx + 1} 組（${txGroups[idx]}）`;
+    $("#txSub").textContent = `経過 ${e.toFixed(1)} 秒`;
+    if (rem <= 0){ txEnd(true); return; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function txEnd(timeout){
+  if (!tx) return;
+  const e = now() - tx.t0, T = tx.T;
+  try { tx.wake && tx.wake.release(); } catch(err){}
+  tx = null; beep(520, 0.3); renderTx();
+  $("#txStart").disabled = false; $("#txStop").disabled = true; $("#txNew").disabled = false;
+  $("#txBig").textContent = timeout ? "0:00" : fmt(T - e);
+  $("#txState").innerHTML = timeout ? `<span class="warn">時間切れ（${T} 秒）</span>` : `<span class="status-ok">${e.toFixed(1)} 秒で読み終えました（${e <= T ? "時間内" : "超過"}）</span>`;
+  $("#txSub").textContent = "「新しい問題」で次へ";
+}
+
+// ---------- 発音表 ----------
+function renderPT(){
+  const body = $("#ptBody"); body.innerHTML = "";
+  LET.forEach(c => {
+    const tr = document.createElement("tr");
+    const custom = !!S.ov[ovKey(c)];
+    tr.innerHTML = `<td class="c">${c}</td><td class="n">${nameOf(c)}${custom ? ' <span class="tag">変更</span>' : ""}</td>
+      <td><input type="text" id="pt-${c}" value="${speakOf(c).replace(/"/g, "&quot;")}" aria-label="${c} の読ませ方"></td>
+      <td class="p"><button class="btn small" data-c="${c}" aria-label="${c} を再生">▶</button></td>`;
+    body.appendChild(tr);
+  });
+}
+$("#ptBody").addEventListener("change", e => {
+  const c = e.target.id?.slice(3); if (!c) return;
+  const v = e.target.value.trim();
+  if (!v || v === defSpeak(c)) delete S.ov[ovKey(c)]; else S.ov[ovKey(c)] = v;
+  save(); renderPT();
+});
+$("#ptBody").addEventListener("click", e => {
+  const c = e.target.dataset?.c; if (!c) return;
+  audio(); stopAudio(); sayChar(c, S.rxRate);
+});
+let playingAll = false;
+$("#playAll").addEventListener("click", async () => {
+  if (playingAll){ playingAll = false; stopAudio(); return; }
+  audio(); playingAll = true; $("#playAll").textContent = "停止";
+  for (const c of LET){ if (!playingAll) break; await sayChar(c, S.rxRate); await sleep(0.35); }
+  playingAll = false; $("#playAll").textContent = "全部聞く";
+});
+$("#resetOv").addEventListener("click", () => { S.ov = {}; save(); renderPT(); });
+
+// ---------- 画面・入力の結線 ----------
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  ["rx","tx","ph"].forEach(p => $("#p-" + p).hidden = p !== b.dataset.p);
+}));
+function bind(){
+  const set = (id, key, conv, cb) => { const el = $(id);
+    if (el.type === "checkbox") el.checked = S[key]; else el.value = S[key];
+    el.addEventListener("input", () => { S[key] = el.type === "checkbox" ? el.checked : conv(el.value); save(); cb && cb(); }); };
+  set("#rxTime", "rxTime", v => Math.min(300, Math.max(40, +v || 120)), spec);
+  set("#rxRate", "rxRate", Number, () => { $("#rxRateV").textContent = S.rxRate.toFixed(2); for (const k in est) delete est[k]; });
+  set("#rxGap", "rxGap", Number, () => $("#rxGapV").textContent = (+S.rxGap).toFixed(1) + " 秒");
+  set("#rxAuto", "rxAuto", Boolean);
+  ["#rxExam", "#txExam"].forEach(id => { const el = $(id); el.checked = S.exam;
+    el.addEventListener("input", () => { S.exam = el.checked; save(); $("#rxExam").checked = $("#txExam").checked = S.exam;
+      if (!tx){ txGroups = makeGroups(S.txDigits); renderTx(); } }); });
+  set("#rxInput", "rxInput", String);
+  set("#rxShow", "rxShow", String);
+  set("#txTime", "txTime", v => Math.min(300, Math.max(40, +v || 120)), () => { if (!tx) $("#txBig").textContent = fmt(S.txTime); });
+  set("#txPh", "txPh", Boolean, () => renderTx(tx ? tx.cur : -1));
+  set("#styleSel", "style", String, () => { for (const k in est) delete est[k]; renderPT(); renderTx(tx ? tx.cur : -1); });
+  $("#rxRateV").textContent = (+S.rxRate).toFixed(2); $("#rxGapV").textContent = (+S.rxGap).toFixed(1) + " 秒";
+}
+function spec(){ $("#specTime").textContent = S.rxTime; $("#specSlot").textContent = (S.rxTime / 20).toFixed(1); if (!rx) $("#rxBig").textContent = fmt(S.rxTime); }
+$("#voiceSel").addEventListener("change", () => { S.voiceURI = $("#voiceSel").value; save(); for (const k in est) delete est[k]; showVoiceInfo(); });
+$("#rxStart").addEventListener("click", rxStart);
+$("#rxStop").addEventListener("click", rxStop);
+$("#rxGrade").addEventListener("click", rxGrade);
+$("#rxAnswer").addEventListener("input", updCount);
+$("#txStart").addEventListener("click", txStart);
+$("#txStop").addEventListener("click", () => txEnd(false));
+$("#txNew").addEventListener("click", () => { txGroups = makeGroups(S.txDigits); renderTx(); $("#txBig").textContent = fmt(S.txTime); $("#txBar").style.width = "0"; $("#txState").textContent = "問題を見て「開始」を押し、声に出して読み上げてください。"; $("#txSub").textContent = "色の付いた組が、いま読んでいるべき位置の目安です"; });
+const onFiles = e => { if (e.target.files.length) loadFiles([...e.target.files]); e.target.value = ""; };
+$("#fileFolder").addEventListener("change", onFiles);
+$("#fileMulti").addEventListener("change", onFiles);
+$("#fileClear").addEventListener("click", () => { for (const k in clips) delete clips[k]; for (const k in est) delete est[k]; $("#fileInfo").textContent = "未読み込み（ブラウザの音声を使用）"; $("#fileClear").disabled = true; showVoiceInfo(); });
+
+bind(); spec(); renderTx(); renderPT();
+$("#txBig").textContent = fmt(S.txTime);
+if (synth){ loadVoices(); synth.addEventListener?.("voiceschanged", loadVoices); setTimeout(loadVoices, 600); }
+else { showVoiceInfo(); $("#rxStart").disabled = true; }
+})();
+</script>
+
+</body>
+</html>

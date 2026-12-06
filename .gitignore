@@ -1,0 +1,12 @@
+# 生成した音声（Microsoft の音声を再配布しないため、リポジトリに含めない）
+phonetic_voice/
+# 各自の発音調整ファイル
+phonetic_override.txt
+# 自分で録音した音声フォルダを置く場合はここに追加
+my_voice/
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store

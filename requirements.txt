@@ -1,0 +1,4 @@
+# juwa_practice.py（受話）で使用。tsushinjutsu_timer.py（送話）は標準ライブラリのみで動きます。
+edge-tts
+pygame
+numpy
